@@ -1,0 +1,70 @@
+/* Only for the demonstration page: the bar above the application. */
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 8px 18px;
+  background: #fff7e8;
+  border-bottom: 1px solid #e7c98f;
+  color: #4a3410;
+  font-size: 0.875rem;
+}
+.demo-bar-text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  min-width: 0;
+}
+.demo-bar-users {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.demo-bar-label {
+  font-weight: 600;
+  margin-right: 2px;
+}
+.demo-bar button {
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid #d9b877;
+  border-radius: 999px;
+  background: #fff;
+  color: #4a3410;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo-bar button:hover:not(:disabled) {
+  background: #fdeccb;
+}
+.demo-bar button.on {
+  background: #663b77;
+  border-color: #663b77;
+  color: #fff;
+}
+.demo-bar button.quiet {
+  border-style: dashed;
+  font-weight: 500;
+}
+.demo-bar button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.demo-below-login {
+  padding-top: 0;
+}
+.demo-accounts {
+  max-width: 860px;
+  margin: 0 auto;
+}
+.demo-accounts code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  background: #f1eaf5;
+  padding: 1px 6px;
+  border-radius: 4px;
+}

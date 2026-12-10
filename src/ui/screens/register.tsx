@@ -24,7 +24,7 @@ import {
 } from '@/domain/reports';
 import type { Plan } from '@/domain/types';
 import { addDays, plantToday } from '@/domain/util';
-import { api, capabilities } from '@/platform/api';
+import { api, capabilities, saveFile } from '@/platform/api';
 import { useQueryValue } from '@/platform/nav';
 import { Dialog, ErrorBox, Field, Loading, SelectField, TextField, dashIfEmpty, useAction, useFeedback, useLoad } from '../kit';
 import { SectionOptions } from '../pickers';
@@ -75,17 +75,6 @@ function ReportTable({ rows }: { rows: Table }) {
       </table>
     </div>
   );
-}
-
-function download(file: { content: string; filename: string; contentType: string }) {
-  const url = URL.createObjectURL(new Blob([file.content], { type: file.contentType }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function RegisterScreen() {
@@ -150,11 +139,19 @@ export function RegisterScreen() {
       }),
     );
     if (!file) return;
-    if (capabilities.download) {
-      download(file);
-      toast(`${file.filename} downloaded.`);
-    } else {
-      setCsvText(file);
+    const outcome = await saveFile(file);
+    if (outcome === 'saved') toast(`${file.filename} downloaded.`);
+    // Where the page cannot save files, the CSV is shown for copying instead.
+    else if (outcome === 'unavailable') setCsvText(file);
+  };
+
+  const copyCsv = async () => {
+    if (!csvText) return;
+    try {
+      await navigator.clipboard.writeText(csvText.content);
+      toast('CSV copied. Paste it into a spreadsheet.');
+    } catch {
+      toast('Copying is not allowed here. Select the text and copy it.', true);
     }
   };
 
@@ -230,7 +227,7 @@ export function RegisterScreen() {
             </button>
           ) : null}
           <button type="button" className={capabilities.print ? undefined : 'primary'} disabled={nothing || exporting.busy} onClick={() => void exportCsv()}>
-            {exporting.busy ? 'Preparing…' : capabilities.download ? 'Download CSV' : 'Show CSV'}
+            {exporting.busy ? 'Preparing…' : capabilities.download ? 'Download CSV' : 'Export CSV'}
           </button>
           <button type="button" onClick={() => (setFilter({}), setFull(FULL_STEP))}>
             Clear filters
@@ -317,12 +314,17 @@ export function RegisterScreen() {
           title={csvText.filename}
           onClose={() => setCsvText(null)}
           footer={
-            <button type="button" className="primary" onClick={() => setCsvText(null)}>
-              Close
-            </button>
+            <>
+              <button type="button" onClick={() => void copyCsv()}>
+                Copy
+              </button>
+              <button type="button" className="primary" onClick={() => setCsvText(null)}>
+                Close
+              </button>
+            </>
           }
         >
-          <p className="muted">This preview cannot save files. Select the text and copy it into a spreadsheet; the installed system downloads the file directly.</p>
+          <p className="muted">This page cannot save files here. Copy the text into a spreadsheet; the installed system downloads the file directly.</p>
           <textarea readOnly rows={16} value={csvText.content} className="mono" onFocus={(e) => e.currentTarget.select()} />
         </Dialog>
       ) : null}

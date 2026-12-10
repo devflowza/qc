@@ -27,3 +27,8 @@ export type ApiClient = {
   /** Fetches a generated file (CSV export). */
   file(path: string, query?: Query): Promise<{ content: string; filename: string; contentType: string }>;
 };
+
+export type GeneratedFile = { content: string; filename: string; contentType: string };
+
+/** What became of a file offered to the user: saved, refused by the user, or not possible on this page. */
+export type SaveOutcome = 'saved' | 'declined' | 'unavailable';

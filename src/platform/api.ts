@@ -3,7 +3,7 @@
  * The demonstration build swaps this module for one that calls the same API
  * in the browser tab; the screens do not know the difference.
  */
-import { ApiFailure, type ApiClient, type CallOptions } from './api-types';
+import { ApiFailure, type ApiClient, type CallOptions, type GeneratedFile, type SaveOutcome } from './api-types';
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -74,6 +74,19 @@ export const api: ApiClient = {
     return { content: await response.text(), filename: name, contentType: response.headers.get('content-type') ?? 'text/plain' };
   },
 };
+
+/** Hands a generated file (a CSV export) to the browser as a download. */
+export async function saveFile(file: GeneratedFile): Promise<SaveOutcome> {
+  const url = URL.createObjectURL(new Blob([file.content], { type: file.contentType }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return 'saved';
+}
 
 /** What the hosting page allows. The demonstration build turns these off. */
 export const capabilities = { download: true, print: true, demo: false };
