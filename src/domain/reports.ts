@@ -6,7 +6,7 @@
  * columns in the same order, then adds the columns the full system introduces.
  */
 import { DECISIONS, SAMPLING_MODES, STAGES, STATISTICS_METRICS, STATUS, type StatisticKey } from './constants';
-import { alertIssue, defectText, dispositionSummary, hasProfileIssue } from './inspection';
+import { alertIssue, dispositionSummary, hasProfileIssue } from './inspection';
 import { massDeviation } from './limits';
 import type { Inspection, InspectionPiece, Measurement, Plan, RecordedDefect } from './types';
 import { isNumber, round, traceKey, trimmed } from './util';

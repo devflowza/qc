@@ -79,3 +79,26 @@ export const unique = <T>(items: Iterable<T>): T[] => [...new Set(items)];
 /** Displays a blank as an em dash, like the prototype's report cells. */
 export const dash = (value: unknown): string =>
   value === '' || value === null || value === undefined ? '—' : String(value);
+
+/** Minutes the plant's clock is ahead of UTC at a given instant. */
+export function zoneOffsetMinutes(at: Date, timeZone: string = PLANT_TIME_ZONE): number {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(at);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const local = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+  return Math.round((local - at.getTime()) / 60_000);
+}
+
+/** The instant of a date and clock time at the plant, e.g. ("2026-12-10", "14:30"). */
+export function plantInstant(date: string, time: string = '00:00', timeZone: string = PLANT_TIME_ZONE): Date {
+  const guess = new Date(`${date}T${time}:00Z`);
+  return new Date(guess.getTime() - zoneOffsetMinutes(guess, timeZone) * 60_000);
+}

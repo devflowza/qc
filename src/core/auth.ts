@@ -72,7 +72,8 @@ export async function login(
 
   const now = platform.now();
   const at = now.toISOString();
-  if ((await repo.countFailedLogins(ctx.ip, minutesFrom(now, -DEVICE_WINDOW_MINUTES))) >= DEVICE_FAILURE_LIMIT) {
+  // Without a known address (no trusted proxy header) the per-device limit cannot tell devices apart.
+  if (ctx.ip && (await repo.countFailedLogins(ctx.ip, minutesFrom(now, -DEVICE_WINDOW_MINUTES))) >= DEVICE_FAILURE_LIMIT) {
     throw tooMany('Too many failed sign-in attempts from this device. Wait a few minutes and try again.');
   }
 
