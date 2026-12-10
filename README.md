@@ -30,7 +30,7 @@ The decisions are those of the prototype: **Prime**, **Non Prime**, **Cut Bar**,
 
 ## Requirements
 
-- Node.js 22 or later (`engines` in `package.json`)
+- Node.js 22 or later (`engines` in `package.json`); the container image uses Node.js 26
 - PostgreSQL 15 or later for real use (the Docker Compose set-up runs PostgreSQL 16);
   no database is needed for the demonstration mode
 

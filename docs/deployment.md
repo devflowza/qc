@@ -386,7 +386,7 @@ The restore script has its own variables (`QC_DATABASE`, `QC_OWNER_ROLE`,
 
 | Component | In use | End of support by its makers | Action |
 | --- | --- | --- | --- |
-| Node.js | 22 (image `node:22-bookworm-slim`) | 30 April 2027 | Plan the move to the next long-term-support release before that date |
+| Node.js | 26 (image `node:26-bookworm-slim`); all test suites also pass on 22 | 30 April 2029 | Plan the move to the next long-term-support release before that date |
 | PostgreSQL | 16 | November 2028 | Plan a major-version upgrade (dump and restore into the new version) before that date |
 | Proxy | `caddy:2` | follows the 2.x line | Pull the image regularly |
 

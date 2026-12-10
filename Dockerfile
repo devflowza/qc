@@ -6,7 +6,7 @@
 # holds only the standalone Next.js server (next.config.ts: output 'standalone')
 # and the maintenance commands. It runs as the unprivileged "node" user.
 
-ARG NODE_IMAGE=node:22-bookworm-slim
+ARG NODE_IMAGE=node:26-bookworm-slim
 
 # ---- dependencies ------------------------------------------------------------
 FROM ${NODE_IMAGE} AS deps
