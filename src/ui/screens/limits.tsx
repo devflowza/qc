@@ -368,7 +368,7 @@ function SetCard(props: { set: LimitSet; onEdit: () => void; onNote: (action: No
             Retire
           </button>
         ) : null}
-        {edit && set.status !== 'approved' && set.status !== 'superseded' && set.status !== 'retired' ? (
+        {edit && (set.status === 'draft' || set.status === 'rejected') ? (
           <button type="button" className="small danger" disabled={busy} onClick={() => void remove()}>
             Delete
           </button>

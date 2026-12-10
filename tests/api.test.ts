@@ -1,6 +1,6 @@
 /**
  * API tests: the routes, services and access rules, run over the in-memory
- * adapter (the same suite runs over PostgreSQL in tests/api-pg.test.ts).
+ * adapter (`npm run test:pg` runs the same suite over PostgreSQL).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ROUTES, mayUse } from '@/core/api';
@@ -55,6 +55,18 @@ describe('sign-in and sessions', () => {
     expect(ok<{ signedIn: boolean }>(await app.client('not-a-session').get('/auth/session')).signedIn).toBe(false);
     const viewer = await app.as('viewer');
     expect(ok<{ signedIn: boolean }>(await viewer.get('/auth/session')).signedIn).toBe(true);
+  });
+
+  it('gives the sign-in page the configured names and nothing else', async () => {
+    const admin = await app.as('admin');
+    const settings = ok<Record<string, unknown>>(await admin.get('/settings'));
+    ok(await admin.put('/settings', { ...settings, orgName: 'Test Mill Company', orgUnit: '', appTitle: 'Inspection Desk' }));
+    expect(ok(await app.anonymous.get('/auth/session'))).toEqual({
+      signedIn: false,
+      orgName: 'Test Mill Company',
+      orgUnit: '',
+      appTitle: 'Inspection Desk',
+    });
   });
 
   it('rejects wrong passwords without saying whether the user exists', async () => {
@@ -301,6 +313,19 @@ describe('inspection limits: versions and QC Manager approval', () => {
     expect(rejected.status).toBe('rejected');
     const fixed = ok<LimitSet>(await admin.post('/limit-sets', { ...draft(), id: set.id }));
     expect(fixed.status).toBe('draft');
+  });
+
+  it('deletes a draft or a rejected version, but not one that is waiting for approval', async () => {
+    const admin = await app.as('admin');
+    const qc = await app.as('qc_manager');
+    const set = ok<LimitSet>(await admin.post('/limit-sets', draft()));
+    ok(await admin.post(`/limit-sets/${set.id}/submit`));
+    expect(messageOf(await admin.del(`/limit-sets/${set.id}`))).toBe(
+      'This version is waiting for approval. It can be deleted once it has been rejected.',
+    );
+    ok(await qc.post(`/limit-sets/${set.id}/reject`, { note: 'Not needed' }));
+    ok(await admin.del(`/limit-sets/${set.id}`));
+    expect(ok<LimitSet[]>(await admin.get('/limit-sets'))).toHaveLength(0);
   });
 });
 

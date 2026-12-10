@@ -11,7 +11,7 @@ test('Production declares a rolling plan, starts it, and the campaign reaches th
 
   await signIn(page, 'planner');
   await open(page, '/plans', 'Rolling plan');
-  await page.getByLabel('Plan number').fill(planNo);
+  await page.getByLabel('Plan number', { exact: true }).fill(planNo);
   await page.getByLabel('Shift', { exact: true }).selectOption('B');
   await page.getByLabel('Prepared by').fill('Rashid Al Amri');
 
@@ -29,14 +29,14 @@ test('Production declares a rolling plan, starts it, and the campaign reaches th
   await page.getByRole('button', { name: 'Save rolling plan' }).click();
   await expect(toast(page, 'Rolling plan saved.')).toBeVisible();
 
-  await page.getByLabel('Find plan, section, grade or heat').fill(planNo);
+  await page.getByLabel('Find plan number').fill(planNo);
   const card = planCard(page, planNo);
   await expect(card).toContainText('Planned');
   await expect(card).toContainText('65 planned blooms');
   await expect(card).toContainText(heat);
 
   // The same plan number cannot be used twice.
-  await page.getByLabel('Plan number').fill(planNo);
+  await page.getByLabel('Plan number', { exact: true }).fill(planNo);
   await page.getByLabel('Shift', { exact: true }).selectOption('B');
   await page.getByLabel('Prepared by').fill('Rashid Al Amri');
   await lines.nth(0).getByLabel('Section').selectOption('IPE 200');
@@ -64,7 +64,7 @@ test('Production declares a rolling plan, starts it, and the campaign reaches th
   await expect(page.getByLabel('Heat number')).toHaveValue(heat);
   // Inspectors read the plan but cannot change it.
   await open(page, '/plans', 'Rolling plan');
-  await page.getByLabel('Find plan, section, grade or heat').fill(planNo);
+  await page.getByLabel('Find plan number').fill(planNo);
   await expect(planCard(page, planNo)).toBeVisible();
   await expect(planCard(page, planNo).getByRole('button', { name: 'Mark completed' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Save rolling plan' })).toHaveCount(0);
@@ -72,7 +72,7 @@ test('Production declares a rolling plan, starts it, and the campaign reaches th
 
   await signIn(page, 'planner');
   await open(page, '/plans', 'Rolling plan');
-  await page.getByLabel('Find plan, section, grade or heat').fill(planNo);
+  await page.getByLabel('Find plan number').fill(planNo);
   await planCard(page, planNo).getByRole('button', { name: 'Mark completed' }).click();
   await expect(toast(page, `Plan ${planNo}: Completed.`)).toBeVisible();
 });

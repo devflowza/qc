@@ -631,6 +631,9 @@ export async function reviseLimitSet(ctx: AuthedCtx, id: string): Promise<LimitS
 
 export async function deleteLimitSet(ctx: AuthedCtx, id: string): Promise<void> {
   const set = await loadSet(ctx, id);
+  if (set.status === 'pending') {
+    throw invalid('This version is waiting for approval. It can be deleted once it has been rejected.');
+  }
   if (set.status !== 'draft' && set.status !== 'rejected') {
     throw invalid('Approved limits are kept for the inspections recorded against them. Retire them instead.');
   }

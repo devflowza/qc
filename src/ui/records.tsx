@@ -216,6 +216,7 @@ function PieceDetail({ piece }: { piece: InspectionPiece }) {
 
 /** One entry as the prototype's detail report prints it, with the fields the full system adds. */
 export function ReportDetail({ record: r, numberOf }: { record: Inspection; numberOf?: (id: string) => string }) {
+  const zone = useSession().me.settings.timeZone;
   const details: Array<[string, unknown]> = [
     ['Rolling campaign', r.planNo],
     ['Planned line', r.planLine],
@@ -250,10 +251,10 @@ export function ReportDetail({ record: r, numberOf }: { record: Inspection; numb
     ['Production feedback', r.feedback],
     ['Communicated to', r.recipient],
     ['Time communicated', r.feedbackTime],
-    ['Production response', r.ackAt ? `${r.ackNote} — ${r.ackByName}, ${plantDateTime(r.ackAt)}` : ''],
-    ['Alert closed', r.closedAt ? `${r.closeNote} — ${r.closedByName}, ${plantDateTime(r.closedAt)}` : ''],
-    ['QC Manager review', r.reviewedAt ? `${r.reviewedByName}, ${plantDateTime(r.reviewedAt)}${r.reviewNote ? ` — ${r.reviewNote}` : ''}` : ''],
-    ['Saved', plantDateTime(r.savedAt)],
+    ['Production response', r.ackAt ? `${r.ackNote} — ${r.ackByName}, ${plantDateTime(r.ackAt, zone)}` : ''],
+    ['Alert closed', r.closedAt ? `${r.closeNote} — ${r.closedByName}, ${plantDateTime(r.closedAt, zone)}` : ''],
+    ['QC Manager review', r.reviewedAt ? `${r.reviewedByName}, ${plantDateTime(r.reviewedAt, zone)}${r.reviewNote ? ` — ${r.reviewNote}` : ''}` : ''],
+    ['Saved', plantDateTime(r.savedAt, zone)],
   ];
   return (
     <section className="panel">
@@ -628,7 +629,7 @@ function NoteAction(props: { title: string; label: string; hint: string; action:
 
 /** One entry in full, with the follow-up actions the user's level allows. */
 export function InspectionDialog({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged?: () => void }) {
-  const { can, reloadAlerts } = useSession();
+  const { can, me, reloadAlerts } = useSession();
   const { toast } = useFeedback();
   const { data, error, reload, set } = useLoad<InspectionDetail>(`/inspections/${id}`);
   const [mode, setMode] = useState<'' | 'correct' | 'review' | 'acknowledge' | 'close'>('');
@@ -783,7 +784,7 @@ export function InspectionDialog({ id, onClose, onChanged }: { id: string; onClo
                 <tbody>
                   {data.corrections.map((c) => (
                     <tr key={c.id}>
-                      <td className="nowrap">{plantDateTime(c.correctedAt)}</td>
+                      <td className="nowrap">{plantDateTime(c.correctedAt, me.settings.timeZone)}</td>
                       {cell(c.correctedByName)}
                       {cell(c.target)}
                       {cell([c.oldDecision, c.oldReason].filter(Boolean).join(' · '))}

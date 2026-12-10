@@ -200,7 +200,13 @@ export const ROUTES: RouteDef[] = [
     method: 'GET',
     path: '/auth/session',
     access: 'public',
-    run: async (ctx, { token }) => ({ signedIn: Boolean(await auth.resolveSession(ctx, token, false)) }),
+    // The three names are printed on the sign-in page, so anyone who can open it may read them.
+    run: async (ctx, { token }) => ({
+      signedIn: Boolean(await auth.resolveSession(ctx, token, false)),
+      orgName: ctx.settings.orgName,
+      orgUnit: ctx.settings.orgUnit,
+      appTitle: ctx.settings.appTitle,
+    }),
   },
   {
     method: 'POST',

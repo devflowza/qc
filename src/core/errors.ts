@@ -16,7 +16,7 @@ export const invalid = (message: string, field?: string) => new ApiError(400, 'i
 export const unauthenticated = (message = 'Sign in to continue.', code = 'unauthenticated') =>
   new ApiError(401, code, message);
 
-export const forbidden = (message = 'Your role does not allow this action.', code = 'forbidden') =>
+export const forbidden = (message = 'Your user level does not allow this action.', code = 'forbidden') =>
   new ApiError(403, code, message);
 
 export const notFound = (what = 'Record') => new ApiError(404, 'not_found', `${what} not found.`);

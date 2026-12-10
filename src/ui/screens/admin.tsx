@@ -202,7 +202,7 @@ export function UsersScreen() {
               hint={form.id ? 'A username cannot change.' : '3 to 32 letters, numbers, dots, dashes or underscores.'}
             />
             <TextField label="Full name" value={form.fullName} onChange={(fullName) => setForm({ ...form, fullName })} required maxLength={80} />
-            <TextField label="Initials on reports" value={form.initials} onChange={(initials) => setForm({ ...form, initials })} maxLength={6} />
+            <TextField label="Initials" value={form.initials} onChange={(initials) => setForm({ ...form, initials })} maxLength={6} />
             <SelectField label="Access level" value={form.role} onChange={(role) => setForm({ ...form, role: role as Role })} options={ROLE_OPTIONS} placeholder="Select access level" required />
             {form.id ? null : (
               <TextField
@@ -580,7 +580,7 @@ export function SettingsScreen() {
                 </table>
               </div>
             ) : null}
-            <p className="hint stack">Backups are taken by the server every night and kept off the application server. The administrator guide describes how to restore one.</p>
+            <p className="hint stack">The server takes a backup every night and keeps it on its own backup volume. Have IT copy the backups to another machine as well: the backup and restore guide describes that copy and how to restore one.</p>
           </>
         ) : system.error ? null : (
           <Loading />

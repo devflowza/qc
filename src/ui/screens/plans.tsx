@@ -305,7 +305,7 @@ export function PlansScreen() {
           }}
         />
       ) : (
-        <p className="note">Your user level can view rolling plans. Plans are prepared by Production / Planning and the QC Manager.</p>
+        <p className="note">Your user level can view rolling plans. Plans are prepared by Production / Planning, the QC Manager and the Administrator.</p>
       )}
       <form
         className="row no-print"
@@ -316,7 +316,7 @@ export function PlansScreen() {
         }}
       >
         <SelectField label="Status" value={status} onChange={setStatus} options={STATUS_FILTERS} />
-        <TextField label="Find plan, section, grade or heat" value={text} onChange={setText} />
+        <TextField label="Find plan number" value={text} onChange={setText} />
         <button type="submit" style={{ alignSelf: 'end' }}>
           Search
         </button>

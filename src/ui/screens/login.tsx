@@ -14,19 +14,29 @@ const REASONS: Record<string, string> = {
 /** Only same-site paths are followed after sign-in. */
 const safeNext = (next: string): string => (next.startsWith('/') && !next.startsWith('//') ? next : '/');
 
+/** What the server tells a visitor who has not signed in: whether a session exists, and the names for this page. */
+type SessionProbe = { signedIn: boolean; orgName?: string; orgUnit?: string; appTitle?: string };
+
 export function LoginScreen({ orgLine = 'Al Jazeera Steel Products · Medium Sections Mill', title = 'QC Inspection System' }) {
   const navigate = useNavigate();
   const next = safeNext(useQueryValue('next'));
   const reason = useQueryValue('reason');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [names, setNames] = useState({ orgLine, title });
   const { busy, error, run } = useAction();
 
   // Already signed in (for example the page was opened in a second tab): go straight in.
   useEffect(() => {
     api
-      .get<{ signedIn: boolean }>('/auth/session', undefined, { background: true })
-      .then((session) => session.signedIn && navigate(next, { replace: true }))
+      .get<SessionProbe>('/auth/session', undefined, { background: true })
+      .then((session) => {
+        if (session.signedIn) return navigate(next, { replace: true });
+        // The administrator may have renamed the organisation or the system in Settings.
+        if (session.orgName && session.appTitle) {
+          setNames({ orgLine: [session.orgName, session.orgUnit].filter(Boolean).join(' · '), title: session.appTitle });
+        }
+      })
       .catch(() => undefined);
   }, [navigate, next]);
 
@@ -39,8 +49,8 @@ export function LoginScreen({ orgLine = 'Al Jazeera Steel Products · Medium Sec
   return (
     <>
       <header className="app-header">
-        <small>{orgLine}</small>
-        <h1 style={{ marginBottom: 0 }}>{title}</h1>
+        <small>{names.orgLine}</small>
+        <h1 style={{ marginBottom: 0 }}>{names.title}</h1>
       </header>
       <main>
         <form className="panel login" onSubmit={submit}>

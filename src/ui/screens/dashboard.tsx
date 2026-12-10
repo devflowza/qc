@@ -140,7 +140,7 @@ export function DashboardScreen() {
           <div className="stats">
             <Stat value={stats.hotChecks} label="Hot-saw profile checks" />
             <Stat value={stats.finalEntries} label="Final inspection entries" />
-            <Stat value={stats.piecesInspected} label="Pieces dispositioned" />
+            <Stat value={stats.piecesInspected} label="Pieces physically inspected" />
             <Stat value={stats.primeRate === null ? '—' : `${stats.primeRate.toFixed(1)}%`} label="Prime rate (pieces)" tone={stats.primeRate !== null && stats.primeRate >= 95 ? 'pass' : undefined} />
             <Stat value={data.openAlerts.filter((a) => a.alertStatus === 'open').length} label="Profile alerts open" tone={data.openAlerts.some((a) => a.alertStatus === 'open') ? 'fail' : undefined} />
             <Stat value={data.unreviewed} label="Entries awaiting QC Manager review" />
