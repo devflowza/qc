@@ -38,6 +38,13 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
+  // Development server only: also answer when opened as 127.0.0.1.
+  allowedDevOrigins: ['127.0.0.1'],
+  experimental: {
+    // Every screen is drawn in the browser after the sign-in check, so the development-time
+    // "instant navigation" check has no page content to examine. Check only pages that ask for it.
+    instantInsights: { validationLevel: 'manual-warning' },
+  },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },

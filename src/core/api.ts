@@ -42,7 +42,7 @@ export type ApiResponse = {
 };
 
 type Access = 'public' | 'user' | ReadonlyArray<readonly [PermissionKey, Exclude<Level, 'none'>]>;
-type Input = { params: Record<string, string>; query: Record<string, string>; body: Record<string, unknown> };
+type Input = { params: Record<string, string>; query: Record<string, string>; body: Record<string, unknown>; token: string | null };
 type Reply = { reply: ApiResponse };
 
 export type RouteDef = {
@@ -195,6 +195,13 @@ export const ROUTES: RouteDef[] = [
     },
   },
   { method: 'GET', path: '/auth/me', access: 'user', always: true, run: async (ctx) => me(ctx) },
+  // Lets the sign-in page ask whether this browser is already signed in, without an error when it is not.
+  {
+    method: 'GET',
+    path: '/auth/session',
+    access: 'public',
+    run: async (ctx, { token }) => ({ signedIn: Boolean(await auth.resolveSession(ctx, token, false)) }),
+  },
   {
     method: 'POST',
     path: '/auth/password',
@@ -330,6 +337,7 @@ export function createApi(deps: { repo: Repo; platform: Platform; log?: (error: 
         params: Object.fromEntries(route.names.map((name, i) => [name, values[i]])),
         query: request.query,
         body: request.body && typeof request.body === 'object' && !Array.isArray(request.body) ? (request.body as Record<string, unknown>) : {},
+        token: request.token,
       };
       const base: Ctx = {
         repo,

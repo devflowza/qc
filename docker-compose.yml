@@ -1,0 +1,179 @@
+# MSM QC Inspection System - single-server deployment.
+#
+#   cp .env.example .env        then set the domain and the passwords in .env
+#   docker compose up -d --build
+#
+# Services
+#   db       PostgreSQL 16. Not published outside this host.
+#   migrate  runs once at every start: brings the schema up to date (as the owner
+#            role), fills the master data and creates the first administrator.
+#   app      the application. Connects as the restricted role qc_app and is
+#            reachable only through caddy.
+#   caddy    HTTPS for QC_DOMAIN, HTTP redirected to HTTPS (deploy/Caddyfile).
+#   backup   one database backup a night into the "backups" volume.
+#
+# Everyday commands
+#   docker compose ps                                   state and health
+#   docker compose logs -f app                          application log
+#   docker compose exec backup sh /opt/qc/backup.sh     back up now
+#   docker compose exec db sh /opt/qc/restore.sh        list backups / restore one
+#   docker compose run --rm migrate node tools/user-reset-password.cjs USERNAME --generate
+#                                                       way back in when no administrator can sign in
+#   docker compose run --rm migrate node tools/db-migrate.cjs --status
+#
+# Upgrade: back up, then  docker compose up -d --build  (migrate runs before the new app starts).
+#
+# Data lives in the named volumes "db-data" and "backups". The backups are on the
+# same machine as the database: copy them to another machine or site on a
+# schedule, or mount a network share in place of the "backups" volume.
+
+name: msm-qc
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-app-image: &app-image
+  image: ${QC_IMAGE:-msm-qc:local}
+  build:
+    context: .
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:16}
+    restart: unless-stopped
+    environment:
+      # Superuser: used by the init script and by a database administrator, never by the application.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # Read once by deploy/postgres-init, when the data volume is first created.
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?Set POSTGRES_OWNER_PASSWORD in .env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: --data-checksums
+      TZ: ${TZ:-Asia/Muscat}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/postgres-init:/docker-entrypoint-initdb.d:ro
+      # deploy/backup/restore.sh runs in this container.
+      - ./deploy/backup:/opt/qc:ro
+      - backups:/backups:ro
+    shm_size: 256mb
+    healthcheck:
+      # Over TCP: not ready until the first-start initialisation has finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U postgres -d qc"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    stop_grace_period: 60s
+    networks: [backend]
+    logging: *logging
+
+  migrate:
+    <<: *app-image
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "node tools/db-migrate.cjs && node tools/db-seed.cjs"]
+    environment:
+      DATABASE_MIGRATE_URL: postgres://qc_owner:${POSTGRES_OWNER_PASSWORD}@db:5432/qc
+      DATABASE_URL: postgres://qc_app:${POSTGRES_APP_PASSWORD}@db:5432/qc
+      QC_APP_ROLE: qc_app
+      # Read only while the system has no user at all (first start).
+      QC_ADMIN_USERNAME: ${QC_ADMIN_USERNAME:-}
+      QC_ADMIN_PASSWORD: ${QC_ADMIN_PASSWORD:-}
+      QC_ADMIN_NAME: ${QC_ADMIN_NAME:-}
+      TZ: ${TZ:-Asia/Muscat}
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logging
+
+  app:
+    <<: *app-image
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://qc_app:${POSTGRES_APP_PASSWORD}@db:5432/qc
+      QC_APP_ROLE: qc_app
+      # One proxy (caddy) stands in front of the application and is its only
+      # entrance, so the client address caddy passes on can be trusted.
+      QC_TRUST_PROXY: "1"
+      # The address browsers use: changes are accepted only from its pages.
+      QC_PUBLIC_ORIGIN: https://${QC_DOMAIN}
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      TZ: ${TZ:-Asia/Muscat}
+    networks: [frontend, backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    stop_grace_period: 30s
+    logging: *logging
+
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2}
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      QC_DOMAIN: ${QC_DOMAIN:?Set QC_DOMAIN in .env, for example qc.example.com}
+      QC_TLS: ${QC_TLS:-auto}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Only read with QC_TLS=files: qc.crt and qc.key.
+      - ./deploy/certs:/certs:ro
+      # Certificates and their keys: keep this volume.
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [frontend]
+    logging: *logging
+
+  backup:
+    image: ${POSTGRES_IMAGE:-postgres:16}
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["sh", "/opt/qc/backup-loop.sh"]
+    environment:
+      # The application role is enough to read everything and to record the run.
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: qc
+      PGUSER: qc_app
+      PGPASSWORD: ${POSTGRES_APP_PASSWORD}
+      BACKUP_DIR: /backups
+      BACKUP_TIME: ${BACKUP_TIME:-01:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      TZ: ${TZ:-Asia/Muscat}
+    volumes:
+      - ./deploy/backup:/opt/qc:ro
+      - backups:/backups
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+volumes:
+  db-data:
+  backups:
+  caddy-data:
+  caddy-config:
+
+networks:
+  # caddy <-> app
+  frontend:
+  # app, migrate, backup <-> db; no route to or from outside the host
+  backend:
+    internal: true

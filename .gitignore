@@ -49,5 +49,5 @@ next-env.d.ts
 # generated single-file demonstration
 /demo/dist/
 
-# database backups made by deploy/backup.sh
+# database backups copied out of the backup volume
 /backups/

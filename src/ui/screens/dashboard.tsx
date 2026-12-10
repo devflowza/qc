@@ -7,6 +7,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Dashboard } from '@/core/inspections';
 import { PLAN_STATUS_LABELS } from '@/domain/types';
+import { addDays } from '@/domain/util';
 import { Link } from '@/platform/nav';
 import { Chip, ErrorBox, Loading, SelectField, useLoad } from '../kit';
 import { AlertChip, EntriesTable, InspectionDialog } from '../records';
@@ -47,21 +48,29 @@ function Bars({ rows, tone, empty }: { rows: Array<{ label: string; value: numbe
   );
 }
 
-function DailyChart({ daily }: { daily: Dashboard['stats']['daily'] }) {
+function DailyChart({ daily, from, to }: { daily: Dashboard['stats']['daily']; from: string; to: string }) {
   const max = Math.max(...daily.map((d) => d.prime + d.other), 0);
   if (!max) return <p className="muted">No final inspection pieces were recorded in this period.</p>;
+  // Every day of the period gets its place, so a day without inspections shows as a gap.
+  const recorded = new Map(daily.map((d) => [d.date, d]));
+  const days: Dashboard['stats']['daily'] = [];
+  for (let date = from; date <= to && days.length < 100; date = addDays(date, 1)) {
+    days.push(recorded.get(date) ?? { date, hot: 0, final: 0, alerts: 0, prime: 0, other: 0 });
+  }
   const height = (n: number) => `${Math.round((100 * n) / max)}px`;
+  const labelEvery = days.length > 45 ? 14 : days.length > 16 ? 7 : 1;
+  const dense = days.length > 16;
   return (
     <>
-      <div className="days" role="img" aria-label="Pieces dispositioned per day: Prime and other decisions">
-        {daily.map((day) => (
+      <div className={`days${dense ? ' dense' : ''}`} role="img" aria-label="Pieces dispositioned per day: Prime and other decisions">
+        {days.map((day, index) => (
           <div className="day" key={day.date} title={`${day.date}: ${day.prime} Prime, ${day.other} other; ${day.hot} profile checks, ${day.final} final entries`}>
-            <span className="mono">{day.prime + day.other || ''}</span>
+            <span className="mono">{dense ? '' : day.prime + day.other || ''}</span>
             <div className="col">
               <i className="prime" style={{ height: height(day.prime) }} />
               <i className="other" style={{ height: height(day.other) }} />
             </div>
-            <span>{day.date.slice(5)}</span>
+            <span className="date">{(days.length - 1 - index) % labelEvery === 0 ? day.date.slice(5) : '\u00a0'}</span>
           </div>
         ))}
       </div>
@@ -132,7 +141,7 @@ export function DashboardScreen() {
             <Stat value={stats.hotChecks} label="Hot-saw profile checks" />
             <Stat value={stats.finalEntries} label="Final inspection entries" />
             <Stat value={stats.piecesInspected} label="Pieces dispositioned" />
-            <Stat value={stats.primeRate === null ? '—' : `${stats.primeRate}%`} label="Prime rate (pieces)" tone={stats.primeRate !== null && stats.primeRate >= 95 ? 'pass' : undefined} />
+            <Stat value={stats.primeRate === null ? '—' : `${stats.primeRate.toFixed(1)}%`} label="Prime rate (pieces)" tone={stats.primeRate !== null && stats.primeRate >= 95 ? 'pass' : undefined} />
             <Stat value={data.openAlerts.filter((a) => a.alertStatus === 'open').length} label="Profile alerts open" tone={data.openAlerts.some((a) => a.alertStatus === 'open') ? 'fail' : undefined} />
             <Stat value={data.unreviewed} label="Entries awaiting QC Manager review" />
             {can('masterData') ? <Stat value={data.pendingLimits} label="Limit sets awaiting approval" /> : null}
@@ -141,7 +150,7 @@ export function DashboardScreen() {
           <div className="cols stack">
             <section className="panel">
               <h3>Pieces dispositioned per day</h3>
-              <DailyChart daily={stats.daily} />
+              <DailyChart daily={stats.daily} from={data.from} to={data.to} />
             </section>
             <section className="panel">
               <h3>Disposition of inspected material</h3>
@@ -198,10 +207,14 @@ export function DashboardScreen() {
                 <ul className="alert-list stack">
                   {data.openAlerts.slice(0, 8).map((a) => (
                     <li key={a.id}>
-                      <button type="button" className="ghost" style={{ textAlign: 'left', width: '100%' }} onClick={() => setOpen(a.id)}>
-                        <strong className="mono">{a.recordNo}</strong> · {a.date} {a.inspectionTime} · {a.section} · Bloom {a.bloom} · Heat {a.heat}{' '}
-                        <AlertChip record={a} />
-                        <br />
+                      <button type="button" className="alert-item" onClick={() => setOpen(a.id)}>
+                        <span className="head">
+                          <strong className="mono">{a.recordNo}</strong>
+                          <AlertChip record={a} />
+                        </span>
+                        <span className="meta">
+                          {[`${a.date} ${a.inspectionTime}`, a.section, a.bloom ? `Bloom ${a.bloom}` : '', a.heat ? `Heat ${a.heat}` : ''].filter(Boolean).join(' · ')}
+                        </span>
                         <span>{a.issueText}</span>
                       </button>
                     </li>

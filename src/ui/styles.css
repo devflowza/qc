@@ -139,6 +139,9 @@ a {
   flex-wrap: wrap;
   align-items: center;
 }
+.app-nav {
+  gap: 6px;
+}
 .actions.end {
   justify-content: flex-end;
 }
@@ -197,7 +200,7 @@ button:hover:not(:disabled),
   color: #fff;
   border: 1px solid var(--plum-line);
   border-radius: 7px;
-  padding: 9px 14px;
+  padding: 9px 11px;
   font: 600 14px var(--sans);
   text-decoration: none;
   cursor: pointer;
@@ -398,6 +401,26 @@ summary:focus-visible {
   font-size: 13px;
   margin-top: 4px;
 }
+/*
+ * In a grid made only of fields, the labels, controls and hints share rows, so
+ * the controls stay level when one label needs two lines. Older browsers
+ * without subgrid keep the simple stacked fields.
+ */
+@supports (grid-template-rows: subgrid) and selector(:has(*)) {
+  .grid:not(:has(> :not(.field))) {
+    row-gap: 0;
+    margin-bottom: -12px;
+  }
+  .grid:not(:has(> :not(.field))) > .field {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    padding-bottom: 12px;
+  }
+  .grid:not(:has(> :not(.field))) > .field > label {
+    align-self: end;
+  }
+}
 
 /* ---------------------------------------------------------------- tables */
 .scroll {
@@ -521,6 +544,34 @@ table.compact td {
 .alert-list li + li {
   margin-top: 8px;
 }
+/* An alert that opens its inspection record */
+.alert-item {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 8px;
+  min-height: 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+.alert-item:hover:not(:disabled) {
+  border-color: var(--warn-line);
+  background: rgb(255 255 255 / 0.55);
+}
+.alert-item .head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.alert-item .meta {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
 
 /* Measurement rows: the result is a word, a colour and a position on the limits */
 tr.m-pass td.result {
@@ -643,6 +694,21 @@ tr.m-pending td.result {
 }
 .day .col i {
   display: block;
+}
+.day .date {
+  white-space: nowrap;
+}
+.days.dense {
+  gap: 2px;
+}
+.days.dense .day {
+  min-width: 0;
+}
+/* In a long period only some days are labelled; the label may spill over its narrow bar. */
+.days.dense .day .date {
+  width: 0;
+  display: flex;
+  justify-content: center;
 }
 .day .col .prime {
   background: var(--pass);
@@ -872,7 +938,8 @@ summary {
 .profile-report td {
   border: 1px solid #b6aabd;
   padding: 6px;
-  overflow-wrap: anywhere;
+  /* On screen whole words stay together and a wide report scrolls sideways. */
+  overflow-wrap: break-word;
 }
 .profile-readings {
   min-width: 1030px;
@@ -978,6 +1045,7 @@ summary {
   .profile-report th,
   .profile-report td {
     padding: 2px;
+    overflow-wrap: anywhere;
   }
   .profile-readings td:nth-last-child(1) {
     min-width: 0;

@@ -50,6 +50,13 @@ describe('sign-in and sessions', () => {
     expect((await client.get('/auth/me')).status).toBe(401);
   });
 
+  it('tells the sign-in page whether the browser is signed in, without an error', async () => {
+    expect(ok<{ signedIn: boolean }>(await app.anonymous.get('/auth/session')).signedIn).toBe(false);
+    expect(ok<{ signedIn: boolean }>(await app.client('not-a-session').get('/auth/session')).signedIn).toBe(false);
+    const viewer = await app.as('viewer');
+    expect(ok<{ signedIn: boolean }>(await viewer.get('/auth/session')).signedIn).toBe(true);
+  });
+
   it('rejects wrong passwords without saying whether the user exists', async () => {
     const wrong = await app.anonymous.post('/auth/login', { username: 'inspector', password: 'nope' });
     const unknown = await app.anonymous.post('/auth/login', { username: 'nobody', password: 'nope' });

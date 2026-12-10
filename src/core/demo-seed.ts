@@ -12,7 +12,7 @@ import { profilesFor, shapeOfSection } from '@/domain/limit-sets';
 import { effectiveCheck, visibleChecks, type LimitProfile } from '@/domain/limits';
 import type { Role } from '@/domain/permissions';
 import type { Inspection, Plan, Session, User } from '@/domain/types';
-import { addDays, isNumber, plantInstant, plantToday } from '@/domain/util';
+import { addDays, isNumber, plantInstant, plantTimeNow, plantToday } from '@/domain/util';
 import type { AuthedCtx } from './context';
 import { newUserRecord, seedMasterData, withDefaults } from './defaults';
 import * as inspections from './inspections';
@@ -40,7 +40,9 @@ export async function seedDemo(repo: Repo, platform: Platform): Promise<boolean>
 
   const settings = withDefaults(await repo.loadSettings());
   const zone = settings.timeZone;
-  const today = plantToday(platform.now(), zone);
+  // The newest campaign is "today's" once the morning entries could have been made, else yesterday's.
+  const calendarDay = plantToday(platform.now(), zone);
+  const today = plantTimeNow(platform.now(), zone) >= '10:30' ? calendarDay : addDays(calendarDay, -1);
   const day = (offset: number) => addDays(today, offset);
 
   // The records are written at the time they describe, never later than now.
@@ -109,6 +111,7 @@ export async function seedDemo(repo: Repo, platform: Platform): Promise<boolean>
       if (push && min !== null && max !== null) value = push === 'high' ? max + (max - min) * 0.22 : min - (max - min) * 0.22;
       else if (push && max !== null) value = max * 1.3;
       else if (check.informational) value = nominal === null ? Math.abs(vary()) * 1.6 : nominal * (1 + vary() * 0.02);
+      else if (min === 0 && max !== null && !nominal) value = max * (0.12 + Math.abs(vary()) * 0.9);
       else if (min !== null && max !== null) {
         const centre = nominal !== null && nominal >= min && nominal <= max ? nominal : (min + max) / 2;
         value = Math.min(max, Math.max(min, centre + vary() * (max - min) * 0.3));

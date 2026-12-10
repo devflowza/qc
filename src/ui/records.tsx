@@ -493,7 +493,7 @@ export function InspectionReports({ records }: { records: Inspection[] }) {
 
 type CountDraft = { decision: string; bundles: string; pieces: string; remarks: string };
 
-function CorrectionForm({ detail, onDone }: { detail: InspectionDetail; onDone: (next: InspectionDetail) => void }) {
+function CorrectionForm({ detail, onDone, onCancel }: { detail: InspectionDetail; onDone: (next: InspectionDetail) => void; onCancel: () => void }) {
   const { record } = detail;
   const { busy, error, run } = useAction();
   const [piecePk, setPiecePk] = useState(record.pieces[0]?.pk ?? '');
@@ -596,12 +596,15 @@ function CorrectionForm({ detail, onDone }: { detail: InspectionDetail; onDone: 
         <button type="button" className="primary" onClick={() => void save()} disabled={busy}>
           {busy ? 'Saving…' : 'Save correction'}
         </button>
+        <button type="button" onClick={onCancel} disabled={busy}>
+          Cancel
+        </button>
       </div>
     </section>
   );
 }
 
-function NoteAction(props: { title: string; label: string; hint: string; action: string; onSave: (note: string) => Promise<unknown>; optional?: boolean }) {
+function NoteAction(props: { title: string; label: string; hint: string; action: string; onSave: (note: string) => Promise<unknown>; onCancel: () => void; optional?: boolean }) {
   const [note, setNote] = useState('');
   const { busy, error, run } = useAction();
   return (
@@ -614,6 +617,9 @@ function NoteAction(props: { title: string; label: string; hint: string; action:
       <div className="actions stack">
         <button type="button" className="primary" disabled={busy} onClick={() => void run(() => props.onSave(note))}>
           {busy ? 'Saving…' : props.action}
+        </button>
+        <button type="button" onClick={props.onCancel} disabled={busy}>
+          Cancel
         </button>
       </div>
     </section>
@@ -643,22 +649,22 @@ export function InspectionDialog({ id, onClose, onChanged }: { id: string; onClo
       footer={
         record ? (
           <>
-            {alertOpen && record.alertStatus === 'open' && can('acknowledgeAlerts', 'full') ? (
+            {!mode && alertOpen && record.alertStatus === 'open' && can('acknowledgeAlerts', 'full') ? (
               <button type="button" onClick={() => setMode('acknowledge')}>
                 Acknowledge alert
               </button>
             ) : null}
-            {alertOpen && record.alertStatus !== 'closed' && can('feedback', 'full') ? (
+            {!mode && alertOpen && record.alertStatus !== 'closed' && can('feedback', 'full') ? (
               <button type="button" onClick={() => setMode('close')}>
                 Close alert
               </button>
             ) : null}
-            {can('correctDecision', 'full') ? (
+            {!mode && can('correctDecision', 'full') ? (
               <button type="button" onClick={() => setMode('correct')}>
                 Correct decision
               </button>
             ) : null}
-            {can('reviewInspections', 'full') && record.reviewStatus !== 'reviewed' ? (
+            {!mode && can('reviewInspections', 'full') && record.reviewStatus !== 'reviewed' ? (
               <button type="button" onClick={() => setMode('review')}>
                 Mark reviewed
               </button>
@@ -685,6 +691,7 @@ export function InspectionDialog({ id, onClose, onChanged }: { id: string; onClo
           {mode === 'correct' ? (
             <CorrectionForm
               detail={data}
+              onCancel={() => setMode('')}
               onDone={(next) => {
                 set(next);
                 changed('Decision corrected and recorded in the audit log.');
@@ -698,6 +705,7 @@ export function InspectionDialog({ id, onClose, onChanged }: { id: string; onClo
               hint="Optional."
               optional
               action="Mark reviewed"
+              onCancel={() => setMode('')}
               onSave={async (note) => {
                 await api.post(`/inspections/${record.id}/review`, { note });
                 changed('Entry marked as reviewed.');
@@ -710,6 +718,7 @@ export function InspectionDialog({ id, onClose, onChanged }: { id: string; onClo
               label="Action taken or planned"
               hint="For example: roll gap adjusted on the finishing stand at 11:05."
               action="Acknowledge alert"
+              onCancel={() => setMode('')}
               onSave={async (note) => {
                 await api.post(`/alerts/${record.id}/acknowledge`, { note });
                 changed('Alert acknowledged.');
@@ -722,6 +731,7 @@ export function InspectionDialog({ id, onClose, onChanged }: { id: string; onClo
               label="How the issue was resolved"
               hint="For example: next two samples within limits."
               action="Close alert"
+              onCancel={() => setMode('')}
               onSave={async (note) => {
                 await api.post(`/alerts/${record.id}/close`, { note });
                 changed('Alert closed.');

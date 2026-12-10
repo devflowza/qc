@@ -19,29 +19,59 @@ function outline(kind: ReturnType<typeof shapeKind>) {
   }
 }
 
-const LABELS: Record<string, Array<[text: string, x: number, y: number]>> = {
+/** A dimension line with its letter; a letter alone marks a thickness inside the outline. */
+type Dimension = { label: string; at: [x: number, y: number]; line?: [x1: number, y1: number, x2: number, y2: number] };
+
+const DIMENSIONS: Record<string, Dimension[]> = {
   beam: [
-    ['h', 142, 84],
-    ['b', 76, 14],
-    ['s', 92, 84],
-    ['t', 134, 30],
+    { label: 'h', at: [156, 84], line: [148, 20, 148, 140] },
+    { label: 'b', at: [80, 9], line: [30, 12, 130, 12] },
+    { label: 't', at: [14, 31], line: [22, 20, 22, 34] },
+    { label: 's', at: [97, 84] },
   ],
   channel: [
-    ['h', 22, 84],
-    ['b', 76, 14],
-    ['s', 60, 84],
-    ['t', 126, 30],
+    { label: 'h', at: [22, 84], line: [30, 20, 30, 140] },
+    { label: 'b', at: [80, 9], line: [40, 12, 120, 12] },
+    { label: 't', at: [138, 31], line: [128, 20, 128, 34] },
+    { label: 's', at: [65, 84] },
   ],
   angle: [
-    ['a', 26, 76],
-    ['b', 80, 156],
-    ['t', 64, 60],
+    { label: 'a', at: [26, 84], line: [34, 20, 34, 140] },
+    { label: 'b', at: [82, 160], line: [44, 150, 120, 150] },
+    { label: 't', at: [67, 64] },
   ],
-  round: [['d', 76, 84]],
+  round: [{ label: 'd', at: [80, 74], line: [24, 80, 136, 80] }],
   flat: [
-    ['b', 76, 56],
-    ['t', 144, 84],
+    { label: 'b', at: [80, 50], line: [22, 54, 138, 54] },
+    { label: 't', at: [154, 83], line: [146, 62, 146, 96] },
   ],
+};
+
+function DimensionLine({ line }: { line: NonNullable<Dimension['line']> }) {
+  const [x1, y1, x2, y2] = line;
+  const vertical = x1 === x2;
+  const tick = (x: number, y: number) =>
+    vertical ? <line x1={x - 4} y1={y} x2={x + 4} y2={y} /> : <line x1={x} y1={y - 4} x2={x} y2={y + 4} />;
+  return (
+    <g stroke="currentColor" strokeWidth="1" opacity="0.7">
+      <line x1={x1} y1={y1} x2={x2} y2={y2} />
+      {tick(x1, y1)}
+      {tick(x2, y2)}
+    </g>
+  );
+}
+
+/** The diagram letter of each catalogue dimension. */
+const LETTERS: Record<string, string> = {
+  'Section depth': 'h',
+  'Flange width': 'b',
+  'Web thickness': 's',
+  'Flange thickness': 't',
+  'Leg a': 'a',
+  'Leg b': 'b',
+  Thickness: 't',
+  Diameter: 'd',
+  Width: 'b',
 };
 
 export function SectionDiagram({ shape, section, grade }: { shape: SectionShape | null; section: string; grade: string }) {
@@ -57,21 +87,25 @@ export function SectionDiagram({ shape, section, grade }: { shape: SectionShape 
   }
   const kind = shape ? shapeKind(shape.designation, shape.tableCode) : 'other';
   const nominal = nominalChecks(shape).filter((c) => c.nominal !== null && c.nominal !== undefined);
-  const labels = LABELS[kind === 'rail' || kind === 'other' ? 'beam' : kind] ?? LABELS.beam;
+  const mass = shape && shape.tableCode !== null && shape.tableCode >= 0 ? shape.dims[4] : null;
+  const dimensions = DIMENSIONS[kind === 'rail' || kind === 'other' ? 'beam' : kind] ?? DIMENSIONS.beam;
   return (
     <aside style={{ alignSelf: 'start' }}>
       <h3 style={{ marginBottom: 4 }}>{section}</h3>
       <p className="muted" style={{ margin: '0 0 8px' }}>
         {grade || 'Grade not selected'}
       </p>
-      <svg className="diagram" viewBox="0 0 160 164" role="img" aria-label={`Outline of ${section}`}>
+      <svg className="diagram" viewBox="0 0 166 166" role="img" aria-label={`Outline of ${section} with its dimension letters`}>
         <g fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
           {outline(kind)}
         </g>
-        {labels.map(([text, x, y]) => (
-          <text key={text} x={x} y={y}>
-            {text}
-          </text>
+        {dimensions.map((d) => (
+          <g key={d.label}>
+            {d.line ? <DimensionLine line={d.line} /> : null}
+            <text x={d.at[0]} y={d.at[1]} textAnchor="middle">
+              {d.label}
+            </text>
+          </g>
         ))}
       </svg>
       {nominal.length ? (
@@ -79,12 +113,21 @@ export function SectionDiagram({ shape, section, grade }: { shape: SectionShape 
           <tbody>
             {nominal.map((c) => (
               <tr key={c.name}>
-                <td>{c.name}</td>
+                <td>
+                  {c.name}
+                  {LETTERS[c.name] && !c.name.startsWith('Leg') ? <span className="muted mono"> {LETTERS[c.name]}</span> : null}
+                </td>
                 <td className="num">
                   {c.nominal} {c.unit}
                 </td>
               </tr>
             ))}
+            {mass ? (
+              <tr>
+                <td>Mass per metre</td>
+                <td className="num">{mass} kg/m</td>
+              </tr>
+            ) : null}
           </tbody>
         </table>
       ) : (

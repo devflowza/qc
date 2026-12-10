@@ -33,9 +33,9 @@ export function Field({ label, hint, error, className, children }: FieldProps) {
   const id = useId();
   const describedBy = error ? `${id}-e` : hint ? `${id}-h` : undefined;
   return (
-    <div className={className}>
+    <div className={className ? `field ${className}` : 'field'}>
       <label htmlFor={id}>{label}</label>
-      {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
+      <div className="control">{children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}</div>
       {hint && !error ? (
         <div className="hint" id={`${id}-h`}>
           {hint}
@@ -229,7 +229,7 @@ export function Dialog(props: {
     >
       <div className="dialog-head">
         <h3>{props.title}</h3>
-        <button type="button" className="ghost" onClick={props.onClose} aria-label="Close">
+        <button type="button" className="ghost" onClick={props.onClose} aria-label="Close dialog" title="Close">
           ✕
         </button>
       </div>

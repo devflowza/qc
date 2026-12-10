@@ -10,9 +10,9 @@
  */
 import { useMemo, useState, type FormEvent } from 'react';
 import { INITIAL_CHECKS, STAGES, STAGE_KEYS, type Stage } from '@/domain/constants';
-import { standardProfile, visibleChecks } from '@/domain/limits';
+import { standardProfile } from '@/domain/limits';
 import { LIMIT_STATUS_LABELS, type LimitSet, type LimitSetStatus } from '@/domain/types';
-import { plantDateTime } from '@/domain/util';
+import { isNumber, plantDateTime } from '@/domain/util';
 import { api } from '@/platform/api';
 import { Chip, Dialog, ErrorBox, Loading, SelectField, TextAreaField, TextField, dashIfEmpty, useAction, useFeedback, useLoad } from '../kit';
 import { SectionPicker, shapeFor } from '../pickers';
@@ -73,7 +73,9 @@ function LimitForm(props: { editing: LimitSet | null; onDone: (message: string) 
 
   const loadStandard = () => {
     const shape = shapeFor(lookups, form.section);
-    const checks = visibleChecks(form.stage, standardProfile(shape, form.stage), shape);
+    // Only the characteristics the standard limits. The entry screen itself splits
+    // flange readings by position and offers the observations without limits.
+    const checks = (standardProfile(shape, form.stage)?.checks ?? []).filter((c) => isNumber(c.min) || isNumber(c.max));
     if (checks.length) patch({ rows: checks.map((c) => row(c.name, c.unit, text(c.nominal), text(c.min), text(c.max))) });
   };
   const standardAvailable = Boolean(form.section) && Boolean(standardProfile(shapeFor(lookups, form.section), form.stage));

@@ -25,8 +25,8 @@ export function LoginScreen({ orgLine = 'Al Jazeera Steel Products · Medium Sec
   // Already signed in (for example the page was opened in a second tab): go straight in.
   useEffect(() => {
     api
-      .get<Me>('/auth/me', undefined, { background: true })
-      .then(() => navigate(next, { replace: true }))
+      .get<{ signedIn: boolean }>('/auth/session', undefined, { background: true })
+      .then((session) => session.signedIn && navigate(next, { replace: true }))
       .catch(() => undefined);
   }, [navigate, next]);
 

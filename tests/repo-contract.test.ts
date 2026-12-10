@@ -1018,7 +1018,8 @@ describe.runIf(PG_ENABLED)('PostgreSQL adapter', () => {
     const applied = await pool.query('select id from schema_migration order by id');
     expect(applied.rows.map((row) => row.id)).toContain('0001_initial');
     // Several processes starting together do not collide.
-    expect(await Promise.all([migrate(pool), migrate(pool), migrate(pool)])).toEqual([[], [], []]);
+    const together = [1, 2, 3].map(() => migrate(pool, { appRole: TEST_APP_ROLE }));
+    expect(await Promise.all(together)).toEqual([[], [], []]);
   });
 
   it('never changes or removes audit log entries', async () => {
