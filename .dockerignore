@@ -1,0 +1,33 @@
+# Kept out of the image build: what the build recreates, what it does not need,
+# and anything that could carry secrets.
+
+# Recreated by the build
+node_modules
+.next
+out
+build
+coverage
+tsconfig.tsbuildinfo
+
+# Secrets and local settings never enter an image
+.env
+.env.*
+*.pem
+deploy/certs
+
+# Not needed to build the application
+.git
+.github
+docs
+demo
+tests
+e2e
+test-results
+playwright-report
+playwright.config.ts
+vitest.config.ts
+deploy
+Dockerfile
+docker-compose.yml
+.dockerignore
+*.md

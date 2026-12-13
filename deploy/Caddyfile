@@ -1,0 +1,82 @@
+# Reverse proxy in front of the application.
+# Serves https://{$QC_DOMAIN} and redirects plain HTTP to HTTPS.
+#
+# Certificate: set QC_TLS in .env to choose where it comes from.
+#
+#   QC_TLS=auto        (the default) a public certificate, obtained and renewed
+#                      automatically from Let's Encrypt. Needs a public DNS
+#                      record for the domain and ports 80 and 443 reachable
+#                      from the internet.
+#
+#   QC_TLS=internal    a certificate from Caddy's own local authority, for a
+#                      plant network with no route from the internet. Browsers
+#                      trust it once the root certificate is installed on the
+#                      client devices:
+#                        docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt qc-root.crt
+#
+#   QC_TLS=files       a certificate issued by the company's certificate
+#                      authority: deploy/certs/qc.crt (certificate and chain)
+#                      and deploy/certs/qc.key (private key). Renew by
+#                      replacing the two files and restarting caddy.
+#
+{
+	# The configuration is this file only; no remote administration endpoint.
+	admin off
+}
+
+(tls_auto) {
+	tls {
+		protocols tls1.2 tls1.3
+	}
+}
+
+(tls_internal) {
+	tls internal
+}
+
+(tls_files) {
+	tls /certs/qc.crt /certs/qc.key
+}
+
+{$QC_DOMAIN:localhost} {
+	import tls_{$QC_TLS:auto}
+
+	encode zstd gzip
+
+	# Applied only where the application has not set the header itself.
+	header {
+		?Strict-Transport-Security "max-age=31536000"
+		?X-Content-Type-Options "nosniff"
+		?X-Frame-Options "DENY"
+		?Referrer-Policy "same-origin"
+		-Server
+	}
+
+	# Inspection entries are small; nothing legitimate comes near 10 MB. A request
+	# that declares more is refused at once; the hard limit covers the rest.
+	@too_large header_regexp Content-Length ^([0-9]{9,}|[1-9][0-9]{7})$
+	respond @too_large "Request too large (the limit is 10 MB)." 413
+	request_body {
+		max_size 10MB
+	}
+
+	# Caddy passes the client's address on in X-Forwarded-For and discards any
+	# such header sent by the client. The application trusts it (QC_TRUST_PROXY=1)
+	# because it is reachable only through this proxy.
+	reverse_proxy app:3000
+
+	# Shown while the application container is starting or being replaced.
+	handle_errors {
+		@unavailable expression `{err.status_code} in [502, 503, 504]`
+		handle @unavailable {
+			header Retry-After 15
+			respond "The QC Inspection System is starting or temporarily unavailable. Please try again in a moment." 503
+		}
+		respond "{err.status_code} {err.status_text}" {err.status_code}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
