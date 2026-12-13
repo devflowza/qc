@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { Me } from '@/core/api';
 import { api } from '@/platform/api';
 import { useNavigate, useQueryValue } from '@/platform/nav';
+import { BrandMark, Icon } from '../icons';
 import { ErrorBox, TextField, useAction } from '../kit';
 
 const REASONS: Record<string, string> = {
@@ -47,13 +48,32 @@ export function LoginScreen({ orgLine = 'Al Jazeera Steel Products · Medium Sec
   };
 
   return (
-    <>
-      <header className="app-header">
-        <small>{names.orgLine}</small>
-        <h1 style={{ marginBottom: 0 }}>{names.title}</h1>
-      </header>
-      <main>
-        <form className="panel login" onSubmit={submit}>
+    <div className="login-page">
+      <div className="login-card">
+        <div className="login-side">
+          <div className="brand">
+            <BrandMark />
+            <div>
+              <small>{names.orgLine}</small>
+            </div>
+          </div>
+          <h1>{names.title}</h1>
+          <ul>
+            <li>
+              <Icon name="hot" />
+              Hot-saw profile checks judged against approved limits as you type
+            </li>
+            <li>
+              <Icon name="alerts" />
+              Alerts to Production the moment a reading is outside limits
+            </li>
+            <li>
+              <Icon name="trace" />
+              Every piece traceable from rolling plan to final decision
+            </li>
+          </ul>
+        </div>
+        <form className="login" onSubmit={submit}>
           <h2>Sign in</h2>
           <p className="muted">Use your own account. Every entry and change is recorded under your name.</p>
           {REASONS[reason] && !error ? <p className="warn">{REASONS[reason]}</p> : null}
@@ -77,7 +97,7 @@ export function LoginScreen({ orgLine = 'Al Jazeera Steel Products · Medium Sec
             Forgotten password or locked account? Ask the system administrator to reset it.
           </p>
         </form>
-      </main>
-    </>
+      </div>
+    </div>
   );
 }

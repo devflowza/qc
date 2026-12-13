@@ -213,7 +213,7 @@ function PlanCard(props: { plan: Plan; onEdit: () => void; onChanged: () => void
         <h3 style={{ margin: 0 }}>
           {plan.planNo} · {plan.date} · {plan.shift}
         </h3>
-        <Chip tone={plan.status === 'rolling' ? 'plum' : plan.status === 'completed' ? 'pass' : plan.status === 'cancelled' ? 'fail' : undefined}>
+        <Chip tone={plan.status === 'rolling' ? 'info' : plan.status === 'completed' ? 'pass' : plan.status === 'cancelled' ? 'fail' : undefined}>
           {PLAN_STATUS_LABELS[plan.status]}
         </Chip>
       </div>

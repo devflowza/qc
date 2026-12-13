@@ -39,7 +39,7 @@ test.describe('sign-in and access by user level', () => {
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(nav.getByRole('link', { name: 'Register & reports' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Traceability' })).toBeVisible();
-    await expect(nav.getByRole('button', { name: /Master data/ })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Section master' })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: /Alerts & feedback/ })).toHaveCount(0);
 
     await open(page, '/hot', 'Hot-saw profile');

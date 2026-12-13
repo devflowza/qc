@@ -50,8 +50,10 @@ tablet.
 
 ## 2. The screens
 
-The header shows the organisation, your name and user level, **My account**
-and **Sign out**. The menu holds only what your user level may open; a screen
+The menu down the left side shows the organisation and every screen your user
+level may open, in four groups. The bar across the top shows where you are,
+your name and user level, **My account** and **Sign out**. On a tablet or a
+narrow window the menu is closed: select **Menu** in the top bar to open it. A screen
 outside your level answers **Not available for your user level**.
 
 | Menu | What it is for | Who uses it |
@@ -63,8 +65,8 @@ outside your level answers **Not available for your user level**.
 | **Rolling plan** | Planned sections, grades and bloom quantities | Changes: Production / Planner, QC Manager, Administrator. View only: QC Inspector, Viewer |
 | **Register & reports** | Every entry, the reports, printing and CSV download | Everyone |
 | **Traceability** | Follow a piece, bar, heat, bloom, bundle or plan | Everyone |
-| **Master data ▾** | **Section master**, **Grade master**, **Defect master**, **Inspection limits**, **Shifts, locations & instruments** | Changes: QC Manager, Administrator. View only: QC Inspector, Production / Planner |
-| **Administration ▾** | **Users**, **Audit log**, **Settings**, **Access matrix** | **Access matrix**: everyone. **Audit log**: Administrator, QC Manager. **Users** and **Settings**: Administrator |
+| **Master data** | **Section master**, **Grade master**, **Defect master**, **Inspection limits**, **Shifts, locations & instruments** | Changes: QC Manager, Administrator. View only: QC Inspector, Production / Planner |
+| **Administration** | **Users**, **Audit log**, **Settings**, **Access matrix** | **Access matrix**: everyone. **Audit log**: Administrator, QC Manager. **Users** and **Settings**: Administrator |
 
 The number beside **Alerts & feedback** is the count of profile alerts that
 Production has not yet acknowledged. It refreshes every 30 seconds.
@@ -382,7 +384,7 @@ profile check, a piece or a final entry to open the entry.
 | Users, settings | ✓ | – | – | – | – |
 | Audit log | ✓ | ✓ | – | – | – |
 
-The complete table is on screen under **Administration ▾**, **Access matrix**.
+The complete table is on screen under **Administration**, **Access matrix**.
 Administrators and Viewers see the hot-saw and final screens without the entry
 form; Production / Planner sees the hot-saw screen only.
 

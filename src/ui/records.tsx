@@ -99,7 +99,7 @@ export function EntriesTable({ records, onOpen, hits }: { records: Inspection[];
               <td>
                 <span className="row" style={{ gap: 4 }}>
                   <AlertChip record={r} />
-                  {r.correctionCount ? <Chip tone="plum">Corrected</Chip> : null}
+                  {r.correctionCount ? <Chip tone="info">Corrected</Chip> : null}
                   {r.reviewStatus === 'reviewed' ? <Chip tone="pass">Reviewed</Chip> : null}
                 </span>
               </td>
@@ -684,7 +684,7 @@ export function InspectionDialog({ id, onClose, onChanged }: { id: string; onClo
           <div className="row">
             <DecisionChips record={record} />
             <AlertChip record={record} />
-            {record.correctionCount ? <Chip tone="plum">Decision corrected</Chip> : null}
+            {record.correctionCount ? <Chip tone="info">Decision corrected</Chip> : null}
             <Chip tone={record.reviewStatus === 'reviewed' ? 'pass' : undefined}>
               {record.reviewStatus === 'reviewed' ? `Reviewed by ${record.reviewedByName}` : 'Awaiting QC Manager review'}
             </Chip>

@@ -50,7 +50,7 @@ const SEARCH =
   'Interactive demonstration of a quality control inspection system for a steel sections rolling mill. ' +
   'Sign in as one of five user levels, record hot-saw profile samples and final piece inspections against tolerance limits, ' +
   'follow profile alerts, rolling plans, reports, traceability and the audit log. ' +
-  'A working web application on sample data, with a plum header, forms, tables and a dashboard.';
+  'A working web application on sample data, with forms, tables and a dashboard.';
 
 const escapeHtml = (text: string): string => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 

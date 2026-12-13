@@ -9,6 +9,7 @@ import type { Dashboard } from '@/core/inspections';
 import { PLAN_STATUS_LABELS } from '@/domain/types';
 import { addDays } from '@/domain/util';
 import { Link } from '@/platform/nav';
+import { Icon, type IconName } from '../icons';
 import { Chip, ErrorBox, Loading, SelectField, useLoad } from '../kit';
 import { AlertChip, EntriesTable, InspectionDialog } from '../records';
 import { useSession } from '../session';
@@ -21,12 +22,24 @@ const PERIODS: Array<readonly [string, string]> = [
   ['90', 'Last 90 days'],
 ];
 
-function Stat({ value, label, tone }: { value: ReactNode; label: string; tone?: 'fail' | 'pass' }) {
-  return (
-    <div className="stat">
-      <strong className={tone}>{value}</strong>
-      <span>{label}</span>
-    </div>
+function Stat({ value, label, icon, tone, href, go }: { value: ReactNode; label: string; icon: IconName; tone?: 'attention' | 'good'; href?: string; go?: string }) {
+  const body = (
+    <>
+      <strong>{value}</strong>
+      <span className="stat-icon">
+        <Icon name={icon} />
+      </span>
+      <span className="stat-label">{label}</span>
+      {href && go ? <span className="stat-go">{go}</span> : null}
+    </>
+  );
+  const className = `stat${tone ? ` ${tone}` : ''}`;
+  return href ? (
+    <Link href={href} className={className}>
+      {body}
+    </Link>
+  ) : (
+    <div className={className}>{body}</div>
   );
 }
 
@@ -80,7 +93,7 @@ function DailyChart({ daily, from, to }: { daily: Dashboard['stats']['daily']; f
           Prime pieces
         </span>
         <span>
-          <i style={{ background: 'var(--copper)' }} />
+          <i style={{ background: 'var(--accent)' }} />
           Non Prime, Cut Bar, Refinish and Hold pieces
         </span>
       </div>
@@ -94,6 +107,7 @@ export function DashboardScreen() {
   const { data, error, reload } = useLoad<Dashboard>('/dashboard', { days });
   const [open, setOpen] = useState<string | null>(null);
   const stats = data?.stats;
+  const openCount = data ? data.openAlerts.filter((a) => a.alertStatus === 'open').length : 0;
   return (
     <>
       <PageHead title="Dashboard" lead={`Signed in as ${me.user.fullName}. Figures cover the selected period at ${me.settings.orgUnit || me.settings.orgName}.`}>
@@ -138,13 +152,39 @@ export function DashboardScreen() {
             </p>
           ) : null}
           <div className="stats">
-            <Stat value={stats.hotChecks} label="Hot-saw profile checks" />
-            <Stat value={stats.finalEntries} label="Final inspection entries" />
-            <Stat value={stats.piecesInspected} label="Pieces physically inspected" />
-            <Stat value={stats.primeRate === null ? '—' : `${stats.primeRate.toFixed(1)}%`} label="Prime rate (pieces)" tone={stats.primeRate !== null && stats.primeRate >= 95 ? 'pass' : undefined} />
-            <Stat value={data.openAlerts.filter((a) => a.alertStatus === 'open').length} label="Profile alerts open" tone={data.openAlerts.some((a) => a.alertStatus === 'open') ? 'fail' : undefined} />
-            <Stat value={data.unreviewed} label="Entries awaiting QC Manager review" />
-            {can('masterData') ? <Stat value={data.pendingLimits} label="Limit sets awaiting approval" /> : null}
+            <Stat icon="hot" value={stats.hotChecks} label="Hot-saw profile checks" />
+            <Stat icon="final" value={stats.finalEntries} label="Final inspection entries" />
+            <Stat icon="pieces" value={stats.piecesInspected} label="Pieces physically inspected" />
+            <Stat
+              icon="rate"
+              value={stats.primeRate === null ? '—' : `${stats.primeRate.toFixed(1)}%`}
+              label="Prime rate (pieces)"
+              tone={stats.primeRate !== null && stats.primeRate >= 95 ? 'good' : undefined}
+            />
+            <Stat
+              icon="alerts"
+              value={openCount}
+              label="Profile alerts open"
+              tone={openCount ? 'attention' : undefined}
+              href={openCount && can('feedback') ? '/feedback' : undefined}
+              go="Open alerts"
+            />
+            <Stat
+              icon="review"
+              value={data.unreviewed}
+              label="Entries awaiting QC Manager review"
+              href={data.unreviewed && can('reports') ? '/register' : undefined}
+              go="Open the register"
+            />
+            {can('masterData') ? (
+              <Stat
+                icon="limits"
+                value={data.pendingLimits}
+                label="Limit sets awaiting approval"
+                href={data.pendingLimits ? '/limits' : undefined}
+                go="Open limits"
+              />
+            ) : null}
           </div>
 
           <div className="cols stack">
@@ -255,7 +295,7 @@ export function DashboardScreen() {
                           <td>{[...new Set(p.lines.map((l) => l.section))].join(', ')}</td>
                           <td className="num">{p.lines.reduce((n, l) => n + l.blooms, 0)}</td>
                           <td>
-                            <Chip tone={p.status === 'rolling' ? 'plum' : undefined}>{PLAN_STATUS_LABELS[p.status]}</Chip>
+                            <Chip tone={p.status === 'rolling' ? 'info' : undefined}>{PLAN_STATUS_LABELS[p.status]}</Chip>
                           </td>
                         </tr>
                       ))}

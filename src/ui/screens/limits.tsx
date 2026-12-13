@@ -24,11 +24,11 @@ type FormState = { id: string; version: number | null; locked: boolean; stage: S
 
 const text = (value: number | null | undefined) => (value === null || value === undefined ? '' : String(value));
 
-const TONES: Partial<Record<LimitSetStatus, 'pass' | 'fail' | 'warn' | 'plum'>> = {
+const TONES: Partial<Record<LimitSetStatus, 'pass' | 'fail' | 'warn' | 'info'>> = {
   approved: 'pass',
   pending: 'warn',
   rejected: 'fail',
-  draft: 'plum',
+  draft: 'info',
 };
 
 const STATUS_FILTERS: Array<readonly [string, string]> = [

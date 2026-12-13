@@ -32,7 +32,7 @@
   min-height: 36px;
   padding: 5px 12px;
   border: 1px solid #d9b877;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #fff;
   color: #4a3410;
   font: inherit;
@@ -43,8 +43,8 @@
   background: #fdeccb;
 }
 .demo-bar button.on {
-  background: #663b77;
-  border-color: #663b77;
+  background: #0c5f7d;
+  border-color: #0c5f7d;
   color: #fff;
 }
 .demo-bar button.quiet {
@@ -67,4 +67,7 @@
   background: #f1eaf5;
   padding: 1px 6px;
   border-radius: 4px;
+}
+.demo-bar button.on:hover:not(:disabled) {
+  background: #094a62;
 }

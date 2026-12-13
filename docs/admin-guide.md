@@ -12,7 +12,7 @@ backups and security are in the [deployment guide](deployment.md),
 | --- | --- | --- |
 | Users, access levels, password resets (**Users**) | ✓ | – |
 | System settings, database and backup status (**Settings**) | ✓ | – |
-| Sections, grades, defects, pick-lists (**Master data ▾**) | ✓ | ✓ |
+| Sections, grades, defects, pick-lists (**Master data**) | ✓ | ✓ |
 | Draft inspection limits and submit them | ✓ | ✓ |
 | Approve, reject or retire inspection limits | – | ✓ |
 | Mark inspection entries reviewed, correct a decision | – | ✓ |
@@ -22,12 +22,12 @@ backups and security are in the [deployment guide](deployment.md),
 
 The Administrator reads inspection entries and reports but cannot record,
 review or correct them, and does not see **Alerts & feedback**. The full table
-for all five levels is on screen under **Administration ▾**, **Access matrix**
+for all five levels is on screen under **Administration**, **Access matrix**
 and in [security](security.md).
 
 ## 2. Users and access levels
 
-**Administration ▾**, **Users** (Administrator only). Each person gets their own
+**Administration**, **Users** (Administrator only). Each person gets their own
 account; accounts are never shared.
 
 ### Add a user
@@ -81,7 +81,7 @@ Rules the system enforces:
 
 ## 3. Master data
 
-**Master data ▾** is changed by the QC Manager and the Administrator. QC
+**Master data** is changed by the QC Manager and the Administrator. QC
 Inspectors and Production / Planner can read it. Every change is written to
 the audit log.
 
@@ -146,7 +146,7 @@ locations are in the list.
 
 ## 4. Inspection limits
 
-**Master data ▾**, **Inspection limits**.
+**Master data**, **Inspection limits**.
 
 ### Two kinds of limits
 
@@ -270,14 +270,14 @@ What the system does with a correction:
 
 ## 6. System settings
 
-**Administration ▾**, **Settings** (Administrator only). Select **Save
+**Administration**, **Settings** (Administrator only). Select **Save
 settings** after a change; the change is written to the audit log.
 
 | Setting | As installed | Allowed | Effect |
 | --- | --- | --- | --- |
 | **Organisation name** | Al Jazeera Steel Products | Up to 80 characters | Header of every screen and of printed reports |
 | **Mill or unit** | Medium Sections Mill | Up to 80 characters, may be empty | Header, beside the organisation name |
-| **System title** | QC Inspection System | Up to 60 characters | Title in the header |
+| **System title** | QC Inspection System | Up to 60 characters | Title at the top of the menu |
 | **Plant time zone** | Asia/Muscat | A valid zone name | "Today", the preset date and time of entries, daily reports and all displayed times follow this zone |
 | **Automatic sign-out after (minutes idle)** | 30 | 5 to 240 | A user who does not touch the screen is signed out, with a warning one minute before |
 | **Longest session (hours)** | 12 | 1 to 24 | A session ends after this time even when in use. Applies to sign-ins after the change |
@@ -289,7 +289,7 @@ settings** after a change; the change is written to the audit log.
 | **Lockout duration (minutes)** | 15 | 1 to 1440 | How long a locked account stays locked unless an administrator unlocks it |
 | **Most entries in one report** | 5000 | 500 to 20000 | Upper limit for one register report, CSV file or dashboard period. Larger reports need narrower dates |
 
-The sign-in page, the header of every screen and printed reports show the
+The sign-in page, the top of the menu on every screen and printed reports show the
 three name fields above.
 
 ### Database and backups
@@ -311,7 +311,7 @@ result (**Completed**, **Failed**, **Running**).
 
 ## 7. Audit log
 
-**Administration ▾**, **Audit log** (Administrator and QC Manager). Entries
+**Administration**, **Audit log** (Administrator and QC Manager). Entries
 cannot be edited or deleted, by anyone, on the screen or through the
 application's database account.
 
@@ -340,7 +340,7 @@ values **Before** and **After** the change.
 
 ## 8. Access matrix
 
-**Administration ▾**, **Access matrix** is open to every user. It prints the
+**Administration**, **Access matrix** is open to every user. It prints the
 permission table the system checks on every request (**✓** full access,
 **View** read only, **–** no access) and the responsibilities of each level.
 The table is part of the software: it is not changed on screen. A change to

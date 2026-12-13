@@ -168,7 +168,7 @@ export function Check(props: { label: ReactNode; checked: boolean; onChange: (ch
 
 // ---------------------------------------------------------------- status
 
-export function Chip({ tone, children }: { tone?: 'pass' | 'fail' | 'warn' | 'plum'; children: ReactNode }) {
+export function Chip({ tone, children }: { tone?: 'pass' | 'fail' | 'warn' | 'info'; children: ReactNode }) {
   return <span className={`chip${tone ? ` ${tone}` : ''}`}>{children}</span>;
 }
 
@@ -180,11 +180,11 @@ export function statusTone(status: string): 'pass' | 'fail' | 'warn' | undefined
   return undefined;
 }
 
-export function decisionTone(decision: string): 'pass' | 'fail' | 'warn' | 'plum' | undefined {
+export function decisionTone(decision: string): 'pass' | 'fail' | 'warn' | 'info' | undefined {
   if (decision === 'Prime') return 'pass';
   if (decision === 'Hold') return 'warn';
   if (decision === 'Non Prime') return 'fail';
-  return decision ? 'plum' : undefined;
+  return decision ? 'info' : undefined;
 }
 
 export function ErrorBox({ error }: { error: unknown }) {

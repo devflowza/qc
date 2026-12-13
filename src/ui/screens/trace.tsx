@@ -286,7 +286,7 @@ function CampaignChain({ campaign, result, onOpen }: { campaign: Campaign; resul
                         </td>
                         <td>{dashIfEmpty(r.alertReview)}</td>
                         <td>
-                          {r.correctionCount ? <Chip tone="plum">Corrected</Chip> : null}
+                          {r.correctionCount ? <Chip tone="info">Corrected</Chip> : null}
                           {r.reviewStatus === 'reviewed' ? <Chip tone="pass">Reviewed</Chip> : <span className="muted">Not yet reviewed</span>}
                         </td>
                       </tr>
