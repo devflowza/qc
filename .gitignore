@@ -51,3 +51,6 @@ next-env.d.ts
 
 # database backups copied out of the backup volume
 /backups/
+
+# Claude Code: personal settings stay local
+.claude/settings.local.json
